@@ -14,6 +14,10 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './configuracion-listado.component.css'
 })
 export class ConfiguracionListadoComponent implements OnInit {
+
+  EditandoNombreIndex: number | null = null;
+  NombreEnEdicion: string = '';
+  NombreOriginalEdicion: string = '';
   UltimoTap = 0;
   ProductoExpandido: number | null = null;
   InventarioOriginal: any[] = [];
@@ -48,11 +52,12 @@ export class ConfiguracionListadoComponent implements OnInit {
     });
   }
   cerrarSiClickFuera(event: MouseEvent) {
-    // Si no hay producto expandido, no hacemos nada
+    // ✅ NUEVO: Si está editando el nombre → NO cerramos NADA
+    if (this.EditandoNombreIndex !== null) return;
+
+    // 🔹 TU LÓGICA ORIGINAL — INTACTA, SIN CAMBIOS:
     if (this.ProductoExpandido === null) return;
-
     let clicDentro = false;
-
     this.productoCards.forEach((card, index) => {
       if (index === this.ProductoExpandido) {
         if (card.nativeElement.contains(event.target)) {
@@ -60,12 +65,11 @@ export class ConfiguracionListadoComponent implements OnInit {
         }
       }
     });
-
-    // Si el clic fue fuera, cerramos
     if (!clicDentro) {
       this.ProductoExpandido = null;
     }
   }
+
   ngOnDestroy() {
     if (this.clickListener) this.clickListener();
   }
@@ -534,4 +538,56 @@ export class ConfiguracionListadoComponent implements OnInit {
     // actualizar modelo correcto
     this.NuevaVariacion[index].Precio = valor;
   }
+
+  IniciarEdicionNombre(indice: number, nombreActual: string) {
+    this.EditandoNombreIndex = indice;
+    this.NombreEnEdicion = nombreActual;
+    this.NombreOriginalEdicion = nombreActual;
+    setTimeout(() => {
+      const input = document.querySelector('input[ng-reflect-model][type="text"]') as HTMLInputElement;
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }, 100);
+  }
+
+  CancelarEdicionNombre() {
+    this.EditandoNombreIndex = null;
+    this.NombreEnEdicion = '';
+    this.NombreOriginalEdicion = '';
+  }
+
+  ConfirmarCambioNombre(indice: number, CodigoProducto: number) {
+    const nuevoNombre = (this.NombreEnEdicion || '').trim();
+
+    if (!nuevoNombre) {
+      this.alertaServicio.MostrarAlerta('El nombre no puede estar vacío');
+      return;
+    }
+    if (nuevoNombre === this.NombreOriginalEdicion) {
+      this.CancelarEdicionNombre();
+      return;
+    }
+
+    this.Procesando = true;
+    this.ConfiguracionServicio.CambiarNombreProducto(CodigoProducto, nuevoNombre).subscribe({
+      next: () => {
+        this.InventarioFiltrado[indice].Producto = nuevoNombre;
+        const idx = this.InventarioOriginal.findIndex(p => p.CodigoProducto === CodigoProducto);
+        if (idx !== -1) {
+          this.InventarioOriginal[idx].Producto = nuevoNombre;
+        }
+        this.alertaServicio.MostrarExito('Nombre cambiado correctamente');
+        this.CancelarEdicionNombre();
+        this.Procesando = false;
+      },
+      error: (err) => {
+        const msg = err?.error?.message || err?.message || 'Error al cambiar el nombre';
+        this.alertaServicio.MostrarError({ error: { message: msg } });
+        this.Procesando = false;
+      }
+    });
+  }
+
 }

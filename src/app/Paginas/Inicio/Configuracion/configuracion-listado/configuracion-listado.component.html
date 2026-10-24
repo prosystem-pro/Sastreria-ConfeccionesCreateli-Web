@@ -67,27 +67,52 @@
 
                 <div class="card shadow-sm rounded-3" #productoCard>
 
-                    <!-- HEADER PRODUCTO -->
-                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center"
-                        style="cursor:pointer" (click)="ToggleProducto(i)">
+<!-- ✅ NUEVO BLOQUE CON EDICIÓN DE NOMBRE -->
+<!-- ✅ BLOQUE HEADER COMPLETO CORREGIDO -->
+<div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2 flex-grow-1">
+        <span style="font-size:1.2rem;">📁</span>
+        <ng-container *ngIf="EditandoNombreIndex !== i">
+            <h6 class="m-0 fw-bold" style="font-size:0.95rem;">
+                {{ producto.Producto }}
+            </h6>
+            <span class="badge bg-secondary">{{ producto.Variaciones.length }}</span>
+        </ng-container>
+        <ng-container *ngIf="EditandoNombreIndex === i">
+            <input type="text" 
+                class="form-control form-control-sm flex-grow-1 py-0"
+                [(ngModel)]="NombreEnEdicion"
+                (keyup.enter)="ConfirmarCambioNombre(i, producto.CodigoProducto)"
+                (keyup.escape)="CancelarEdicionNombre()">
+        </ng-container>
+    </div>
+    <div class="d-flex align-items-center gap-1">
+        <button *ngIf="EditandoNombreIndex !== i && !MostrandoEliminados"
+            class="btn btn-sm p-0 text-muted"
+            style="width:24px; height:24px; border:none; background:transparent;"
+            (click)="IniciarEdicionNombre(i, producto.Producto)"
+            title="Cambiar nombre del producto">
+            <i class="bi bi-pencil-square"></i>
+        </button>
+        <ng-container *ngIf="EditandoNombreIndex === i">
+            <button class="btn btn-sm p-0 text-success"
+                style="width:24px; height:24px; border:none; background:transparent;"
+                (click)="ConfirmarCambioNombre(i, producto.CodigoProducto)">
+                <i class="bi bi-check-lg"></i>
+            </button>
+            <button class="btn btn-sm p-0 text-danger"
+                style="width:24px; height:24px; border:none; background:transparent;"
+                (click)="CancelarEdicionNombre()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </ng-container>
+        <img *ngIf="EditandoNombreIndex !== i"
+            src="Acordeon.png" 
+            style="width:24px; height:24px; cursor:pointer;"
+            (click)="ToggleProducto(i)">
+    </div>
+</div>
 
-                        <div class="d-flex align-items-center gap-2">
-                            <span style="font-size:1.2rem;">📁</span>
-
-                            <h6 class="m-0 fw-bold" style="font-size:0.95rem;">
-                                {{ producto.Producto }}
-                            </h6>
-
-                            <span class="badge bg-secondary">
-                                {{ producto.Variaciones.length }}
-                            </span>
-                        </div>
-
-                        <div>
-                            <img src="Acordeon.png" style="width:24px; height:24px;">
-                        </div>
-
-                    </div>
 
                     <!-- VARIACIONES -->
                     <div *ngIf="ProductoExpandido === i || ProductoExpandido === -1" class="px-3 pb-3">

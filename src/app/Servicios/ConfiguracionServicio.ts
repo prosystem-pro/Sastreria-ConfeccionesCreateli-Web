@@ -60,8 +60,8 @@ export class ConfiguracionServicio {
         return this.http.get(`${this.Url}/listado-tela/${CodigoTipoTela}`);
     }
     ListadoTelaCompleto(): Observable<any> {
-    return this.http.get(`${this.Url}/listado-tela-completo`);
-}
+        return this.http.get(`${this.Url}/listado-tela-completo`);
+    }
     CrearTipoTela(Datos: any): Observable<any> {
         return this.http.post(`${this.Url}/crear-tipo-tela`, Datos);
     }
@@ -97,5 +97,12 @@ export class ConfiguracionServicio {
 
     CrearVariacionInventario(Datos: any): Observable<any> {
         return this.http.post(`${this.Url}/crear-variacion`, Datos);
+    }
+
+    CambiarNombreProducto(CodigoProducto: number, NombreNuevo: string): Observable<any> {
+        return this.http.put(
+            `${this.Url}/cambiar-nombre-producto/${CodigoProducto}`,
+            { NombreNuevo }
+        );
     }
 }

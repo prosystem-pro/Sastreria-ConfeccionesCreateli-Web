@@ -462,78 +462,24 @@ export class InventarioGestionComponent {
   }
 
   ValidarTexto(event: KeyboardEvent) {
-
-    const input = event.target as HTMLInputElement;
-
     const tecla = event.key;
-
-    // ================= TECLAS CONTROL =================
-    if (
-      tecla === 'Backspace' ||
-      tecla === 'Delete' ||
-      tecla === 'ArrowLeft' ||
-      tecla === 'ArrowRight' ||
-      tecla === 'Tab'
-    ) {
-      return;
-    }
-
-    // ================= NO ESPACIO AL INICIO =================
-    if (
-      tecla === ' ' &&
-      input.value.length === 0
-    ) {
-      event.preventDefault();
-      return;
-    }
-
-    // ================= NO DOBLE ESPACIO =================
-    if (
-      tecla === ' ' &&
-      input.value.endsWith(' ')
-    ) {
-      event.preventDefault();
-      return;
-    }
-
-    // ================= SOLO LETRAS Y NUMEROS =================
-    // ❌ SIN TILDES
-    // ❌ SIN ESPECIALES
-    const regex = /^[a-zA-Z0-9ñÑ ]$/;
-
-    if (!regex.test(tecla)) {
-
-      event.preventDefault();
-    }
+    const teclasPermitidas = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter', 'Escape', 'Home', 'End'];
+    if (teclasPermitidas.includes(tecla)) return;
   }
 
-FormatearTexto(event: any) {
+  FormatearTexto(event: any) {
+    let valor = event.target.value || '';
 
-  let valor = event.target.value;
+    valor = valor
+      .replace(/[<>'"\\*-]/g, '')
+      .replace(/(insert|delete|update|drop|select|union|exec|script)/gi, '');
 
-  valor = valor
+    event.target.value = valor;
+    this.NombreNuevoCatalogo = valor;
+  }
 
-    // quitar especiales y tildes
-    .replace(/[^a-zA-Z0-9ñÑ ]/g, '')
 
-    // evitar múltiples espacios
-    .replace(/\s+/g, ' ')
 
-    // evitar espacio inicial
-    .trimStart()
-
-    // capitalizar
-    .toLowerCase()
-.replace(/\b[a-z0-9ñ]/g, (l: string) => l.toUpperCase());
-
-  // actualizar input REAL
-  event.target.value = valor;
-
-  // sincronizar modelo angular
-  const ngControl = event.target.getAttribute('ng-reflect-model');
-
-  this.NombreNuevoCatalogo = valor;
-}
   RecargarCatalogoPrincipal() {
 
     this.CargarCatalogo('Marcas', this.InventarioServicio.ListadoMarca());
